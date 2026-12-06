@@ -1,8 +1,10 @@
 import express from 'express';
 import { calculateBmi } from './bmiCalculator.ts';
+import { calculateExercises } from './exerciseCalculator.ts';
 import { isNotNumber } from './utils.ts';
 
 const app = express();
+app.use(express.json());
 
 app.get('/hello', (_req, res) => {
   res.send('Hello Full Stack!');
@@ -34,6 +36,40 @@ app.get('/bmi', (req, res) => {
     height: parsedHeight,
     bmi,
   });
+});
+
+app.post('/exercises', (req, res) => {
+  const { daily_exercises, target } = req.body;
+
+  if (daily_exercises === undefined || target === undefined) {
+    res.status(400).json({ error: 'parameters missing' });
+    return;
+  }
+
+  if (
+    !Array.isArray(daily_exercises) ||
+    daily_exercises.length === 0 ||
+    target === '' ||
+    typeof target === 'boolean' ||
+    target === null ||
+    isNotNumber(target) ||
+    daily_exercises.some(
+      (hours) =>
+        hours === '' ||
+        typeof hours === 'boolean' ||
+        hours === null ||
+        isNotNumber(hours)
+    )
+  ) {
+    res.status(400).json({ error: 'malformatted parameters' });
+    return;
+  }
+
+  const parsedTarget = Number(target);
+  const parsedExercises = daily_exercises.map((hours) => Number(hours));
+
+  const result = calculateExercises(parsedExercises, parsedTarget);
+  res.json(result);
 });
 
 const PORT = 3003;
