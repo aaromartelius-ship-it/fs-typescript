@@ -9,7 +9,8 @@
     "calculateBmi": "tsc && node bmiCalculator.ts",
     "calculateExercises": "tsc && node exerciseCalculator.ts",
     "start": "tsc && node index.ts",
-    "dev": "node --watch index.ts"
+    "dev": "node --watch index.ts",
+    "lint": "eslint ."
   },
   "keywords": [],
   "author": "",
@@ -18,8 +19,12 @@
     "express": "^5.1.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.0.1",
     "@types/express": "^5.0.0",
     "@types/node": "^22.0.0",
-    "typescript": "^7.0.2"
+    "eslint": "^10.16.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
   }
 }
