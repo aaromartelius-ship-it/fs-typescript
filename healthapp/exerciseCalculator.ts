@@ -1,3 +1,5 @@
+import { isNotNumber } from './utils.ts';
+
 interface Result {
   periodLength: number;
   trainingDays: number;
@@ -8,7 +10,35 @@ interface Result {
   average: number;
 }
 
-const calculateExercises = (dailyHours: number[], target: number): Result => {
+interface ExerciseValues {
+  target: number;
+  dailyHours: number[];
+}
+
+const parseExerciseArguments = (args: string[]): ExerciseValues => {
+  if (args.length < 4) throw new Error('Not enough arguments');
+
+  if (isNotNumber(args[2])) {
+    throw new Error('Target value was not a number!');
+  }
+
+  const target = Number(args[2]);
+  const rawHours = args.slice(3);
+
+  const dailyHours = rawHours.map((hour) => {
+    if (isNotNumber(hour)) {
+      throw new Error('Provided daily exercise values were not numbers!');
+    }
+    return Number(hour);
+  });
+
+  return {
+    target,
+    dailyHours,
+  };
+};
+
+export const calculateExercises = (dailyHours: number[], target: number): Result => {
   const periodLength = dailyHours.length;
   const trainingDays = dailyHours.filter((hours) => hours > 0).length;
   const totalHours = dailyHours.reduce((sum, hours) => sum + hours, 0);
@@ -40,4 +70,13 @@ const calculateExercises = (dailyHours: number[], target: number): Result => {
   };
 };
 
-console.log(calculateExercises([3, 0, 2, 4.5, 0, 3, 1], 2));
+try {
+  const { target, dailyHours } = parseExerciseArguments(process.argv);
+  console.log(calculateExercises(dailyHours, target));
+} catch (error: unknown) {
+  let errorMessage = 'Something bad happened.';
+  if (error instanceof Error) {
+    errorMessage += ' Error: ' + error.message;
+  }
+  console.log(errorMessage);
+}
