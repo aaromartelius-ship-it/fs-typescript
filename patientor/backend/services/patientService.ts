@@ -1,5 +1,5 @@
 import patients from '../data/patients.ts';
-import { NonSensitivePatient } from '../types.ts';
+import type { NonSensitivePatient } from '../types.ts';
 
 const getNonSensitivePatients = (): NonSensitivePatient[] => {
   return patients.map(({ id, name, dateOfBirth, gender, occupation }) => ({
